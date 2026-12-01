@@ -187,9 +187,51 @@ REFERENCES["law_sublease"] = dict(
         "broker duty this is the whole of the registry's lease intake, which is why a building "
         "with no lease on file is the rule rather than a data-quality failure.")
 
+# ── what the government says about rent coverage ─────────────────────────────
+# The first question an expert will ask about the 6.25%: the ministry has said in
+# public that the government holds about 680,000 rent records, "nearly 70% of
+# market rents". Section 5 reconciles the two, and these are its sources. The
+# figures are TRANSCRIBED from the pages below -- no payload can produce them --
+# so each carries its quote and the date it was read, the same treatment the
+# Global Property Guide comparison gets. Read 2026-12-01.
+OFFICIAL_READ_ON = "2026-12-01"
+MOI_RECORDS = 680_000            # 「約68萬筆」
+MOI_SHARE = "近七成"              # denominator not stated on the page
+MOI_SUBSIDY_SAMPLE = 833_000     # 115年3月底 租金補貼有效租約 「83.3萬件」
+NLMA_MASTER_LEASE = 111_226      # 115年4月底 社會住宅包租代管有效契約
+REFERENCES["moi_forum2024"] = dict(
+    group="official", year=2024, authors=["內政部地政司"],
+    full="王成機（內政部地政司司長）, as reported by 住展雜誌 / TechNews 科技新報",
+    label="內政部地政司 2024",
+    title="政府已掌握近七成的租金行情",
+    where=f"TechNews 科技新報, 2024-12-19, reprinted from 住展雜誌; remarks at the 政大不動產研究中心 "
+          f"forum of 2024-12-13; read {OFFICIAL_READ_ON}",
+    quote="透過租賃實價登錄、300億租金補貼計畫、包租代管業者的申報資料，表示政府已掌握約68萬筆、"
+          "市面上近七成的租金行情",
+    why="The figure an expert will set against this paper's 6.25%. It pools three sources of which "
+        "only one is public, gives no breakdown by source, and does not say what the 70% is a "
+        "share of. Section 5 reconciles the two.")
+REFERENCES["moi_rent2026"] = dict(
+    group="official", year=2026, authors=["內政部"], full="內政部（地政司）",
+    label="內政部 2026",
+    title="內政部公布115年上半年租金統計 首次發布租金單價資訊 統計內容再精進",
+    where=f"moi.gov.tw, 2026-08-13; read {OFFICIAL_READ_ON}",
+    quote="本次公布租金統計樣本為115年3月底的租金補貼有效租約，總計83.3萬件",
+    why="The government's own official rent statistics are built from rent-subsidy contracts, not "
+        "from the public lease registry -- which is the strongest sign that the registry alone "
+        "cannot carry a rent statistic.")
+REFERENCES["nlma_2026"] = dict(
+    group="official", year=2026, authors=["內政部國土管理署"], full="內政部國土管理署",
+    label="國土署 2026",
+    title="內政部持續精進包租代管、租金補貼政策 促進租屋市場健全發展 強化弱勢與高齡族群居住保障",
+    where=f"moi.gov.tw, 2026-05-04; read {OFFICIAL_READ_ON}",
+    quote="截至今（115）年4月底止，社會住宅包租代管計畫有效契約數已達11萬1,226戶",
+    why="The scale of the subsidised master-lease scheme whose lets dominate the registry's "
+        "whole-unit leases, and which this paper removes because they price the subsidy.")
+
 # Group headings are rendered by each edition in its own language; this fixes
 # only the order they appear in.
-GROUP_ORDER = ["bounds", "selection", "pricerent", "taiwan", "law", "method", "data"]
+GROUP_ORDER = ["bounds", "selection", "pricerent", "taiwan", "law", "official", "method", "data"]
 
 _CITED = set()
 
@@ -265,6 +307,14 @@ WHY_ZH["law_broker"] = ("租約只有兩種申報義務，這是第一種：仲�
                          "應於三十日內申報登錄。沒有經過仲介的租約不在其內。")
 WHY_ZH["law_sublease"] = ("第二種：包租業對其轉租案件應申報登錄。這兩條加起來，就是實價登錄租賃資料的全部來源，"
                            "所以「一棟樓查不到任何租約」是常態，而不是資料品質出了問題。")
+
+
+WHY_ZH["moi_forum2024"] = ("專家會拿來對照本文 6.25% 的那個數字。它合併了三種來源，其中只有一種是公開的；"
+                            "沒有按來源拆分，也沒有說明「七成」的分母是什麼。第 5 節說明兩者如何並存。")
+WHY_ZH["moi_rent2026"] = ("政府自己的官方租金統計，是以租金補貼有效租約為樣本，而不是公開的租賃實價登錄——"
+                           "這是「只靠實價登錄撐不起租金統計」最有力的旁證。")
+WHY_ZH["nlma_2026"] = ("社會住宅包租代管計畫的規模。實價登錄裡的整戶租約，多數就是這些補貼租約；"
+                        "本文把它們排除，因為它們反映的是補貼，不是市場租金。")
 
 
 def why(key, lang="en"):

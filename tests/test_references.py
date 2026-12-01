@@ -36,12 +36,15 @@ def _text(path):
 
 
 def _flat(s):
-    """Whitespace-normalised, because a PDF breaks lines wherever it likes.
+    """Whitespace-free, because a PDF breaks lines wherever it likes.
 
     Matching a journal line against raw extracted text fails on wrapping alone,
-    which says nothing about whether the citation is on the page.
+    which says nothing about whether the citation is on the page. Since the
+    Chinese editions switched to CJK line-breaking, a break can fall inside a
+    Chinese word, where the extractor's inserted space would defeat even a
+    space-normalised match -- so whitespace is removed outright, on both sides.
     """
-    return re.sub(r"\s+", " ", s)
+    return re.sub(r"\s+", "", s)
 
 
 # ── the entries themselves ───────────────────────────────────────────────────
@@ -174,7 +177,7 @@ def test_external_figures_are_disclosed_as_typed():
     """The GPG comparison cannot be derived from any payload, so the report has
     to admit it rather than let it pass for a computed figure."""
     assert "typed, not derived" in _text(EN)
-    assert "手寫的" in _text(ZH)
+    assert "手寫的" in _flat(_text(ZH))
     assert R.EXTERNAL_READ_ON in _text(EN)
 
 

@@ -40,6 +40,15 @@ def _block():
     return r
 
 
+def _squash(s):
+    """All whitespace removed. The Chinese editions use CJK line-breaking, which
+    breaks inside a word, and the PDF text extractor turns that break into a
+    space -- so a Chinese phrase that is printed intact can fail a plain
+    substring match. Whitespace inside a Chinese phrase carries no meaning;
+    compare without it, on both sides."""
+    return re.sub(r"\s+", "", s)
+
+
 def _text(path):
     if not os.path.exists(path):
         pytest.skip(f"{os.path.basename(path)} not built")
@@ -119,7 +128,7 @@ def test_both_editions_print_the_age_result_too():
 def test_the_executive_summary_is_qualified():
     """The interval may not be presented as validated anywhere."""
     assert "stated-assumption interval" in _text(EN)
-    assert "在明列假設下" in _text(ZH)
+    assert "在明列假設下" in _squash(_text(ZH))
 
 
 def test_the_interval_itself_did_not_move():

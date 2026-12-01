@@ -47,6 +47,15 @@ def _block():
     return z
 
 
+def _squash(s):
+    """All whitespace removed. The Chinese editions use CJK line-breaking, which
+    breaks inside a word, and the PDF text extractor turns that break into a
+    space -- so a Chinese phrase that is printed intact can fail a plain
+    substring match. Whitespace inside a Chinese phrase carries no meaning;
+    compare without it, on both sides."""
+    return re.sub(r"\s+", "", s)
+
+
 def _text(name):
     path = DOCS[name]
     if not os.path.exists(path):
@@ -146,14 +155,14 @@ def test_both_less_flattering_readings_are_printed(name):
 def test_the_correction_is_in_the_register():
     """A published number that moved is recorded, not silently replaced."""
     assert "pre-send stress test" in _text("HOUSING_FINAL_REPORT.pdf")
-    assert "寄出前的壓力測試" in _text("HOUSING_FINAL_REPORT_ZH.pdf")
+    assert "寄出前的壓力測試" in _squash(_text("HOUSING_FINAL_REPORT_ZH.pdf"))
 
 
 def test_the_filing_rule_cites_the_statutes():
     """Section 5's central institutional fact was asserted for three editions."""
     for name in ("HOUSING_FINAL_REPORT.pdf", "HOUSING_FINAL_REPORT_ZH.pdf"):
-        text = _text(name)
-        assert "不動產經紀業管理條例" in text and "§24-1" in text.replace(" ", ""), name
+        text = _squash(_text(name))
+        assert "不動產經紀業管理條例" in text and "§24-1" in text, name
         assert "租賃住宅市場發展及管理條例" in text, name
         assert "三十日內" in text, f"{name}: the statutes are named but not quoted"
 

@@ -86,7 +86,9 @@ def build(D):
         f"that sold — <b>{p2(h['coverage_pct'])}</b>. Remove every quality filter this project "
         f"applies and the registry's structural ceiling is <b>{p2(h['coverage_ceiling_pct'])}</b>, "
         f"because {wf['law_share']}% of the loss is the registry itself: a lease that was never "
-        "filed cannot be recovered by better cleaning."))
+        "filed cannot be recovered by better cleaning. The ministry's statement that it holds "
+        "\"nearly 70% of market rents\" does not contradict this: it pools rent-subsidy and "
+        "master-lease records that are not public, and counts rents, not buildings with a sale."))
     A(P(f"<b>And matchability is itself selective.</b> You can price one apartment tower in "
         f"{round(100/cov['住宅大樓']['match_rate'])} and one walk-up in "
         f"{round(100/cov['公寓']['match_rate'])}. Walk-ups are {p2(cov['公寓']['share_all'])} of the "
@@ -192,7 +194,7 @@ def main():
     doc = BaseDocTemplate(OUT, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
                           topMargin=18 * mm, bottomMargin=20 * mm,
                           title="實價收益 — the visible range of Taiwan's rental yield (brief)",
-                          author="Stanley (Quants.tw)",
+                          author="Stanley Jen",
                           subject="Taiwan rental yield from 實價登錄 — two-page brief")
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f")
     doc.addPageTemplates([PageTemplate(id="p", frames=[frame], onPage=footer)])

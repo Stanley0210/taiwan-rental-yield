@@ -31,6 +31,7 @@ from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Frame, KeepToget
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import cjk_wrap
 import housing_final_report as R
 from housing_final_report import (ACCENT, ACCENT2, ACCENT3, FRAME_W, INK, MUTED, RULE,
                                   SOFT, F, callout, corr_price_yield, fig,
@@ -38,7 +39,8 @@ from housing_final_report import (ACCENT, ACCENT2, ACCENT3, FRAME_W, INK, MUTED,
                                   tiles, _s, PAPER_VERSION, PAPER_DATE,
                                   PAPER_CHANGES)
 from references import (EXTERNAL_READ_ON, GPG_CITIES, GPG_NATIONAL, GPG_UPDATED,
-                        GROUP_ORDER, byline, cite, cite_t, entries, uncited, why)
+                        GROUP_ORDER, MOI_RECORDS, MOI_SUBSIDY_SAMPLE, NLMA_MASTER_LEASE,
+                        byline, cite, cite_t, entries, uncited, why)
 
 # The paper version is the EN module's: both editions render the same claims,
 # so there is one paper version and two languages, never a Chinese v1.0 beside
@@ -46,12 +48,17 @@ from references import (EXTERNAL_READ_ON, GPG_CITIES, GPG_NATIONAL, GPG_UPDATED,
 # this date and PAPER_DATE now agree; in v1.0 they did not, and the cover row
 # below exists so that an edition written later can never inherit an earlier
 # edition's date.
-ZH_EDITION_DATE = "2026-11-13"
+ZH_EDITION_DATE = "2026-12-01"
 
 # PAPER_CHANGES, for the register in section 16. Kept beside the English list
 # rather than translated at render time, for the same reason the two reports
 # are separate generators: prose belongs to its edition.
 PAPER_CHANGES_ZH = [
+    ("v1.4", "2026-12-01",
+     "第 5 節說明本文的 6.25% 與內政部公開說法「政府已掌握約 68 萬筆、近七成的租金行情」如何並存——"
+     "那是專家最先會拿來對照的數字。兩者衡量的是不同的東西：內政部的數字合併了不公開的租金補貼與包租代管資料，"
+     "計算的是租金筆數而不是有成交的建物；而且內政部自己的官方租金統計，只以租金補貼租約為樣本。"
+     "本文沒有任何數字改變。"),
     ("v1.3", "2026-11-13",
      "在把文章寄給任何人之前先對它做壓力測試，找到三件事。"
      "一組配對是同一「棟」樓裡的一筆買賣與一筆租約，並不是同一「戶」，而先前沒有任何一版寫明這件事："
@@ -614,6 +621,20 @@ def build(D):
         "兩者都是三十日內。房東與房客直接簽約的租約，沒有任何申報義務，所以永遠不會進到實價登錄——"
         "而那些建物大多本來就是自住。再怎麼清理，都救不回一份從未被申報的租約。"
         f"把本專案的每一道篩選都拿掉，上限是 <b>{p2(wf['ceiling_pct'])}</b>。"))
+    nl = next(st for st in wf["steps"] if st["key"] == "no_lease")
+    any_lease_pct = nl["to"] / wf["universe"] * 100
+    A(P("<b>這與內政部的說法並不矛盾。</b>地政司司長曾表示，政府已掌握約 "
+        f"{MOI_RECORDS // 10000} 萬筆、「市面上近七成的租金行情」{cite('moi_forum2024')}。"
+        "那個數字合併了三種來源——租賃實價登錄、租金補貼、包租代管業者的申報資料——其中只有第一種是公開的；"
+        "它沒有按來源拆分，也沒有說明「七成」是什麼的七成。"
+        "內政部自己的官方租金統計根本不用實價登錄：它的樣本是 "
+        f"{MOI_SUBSIDY_SAMPLE / 10000:.1f} 萬件租金補貼有效租約{cite('moi_rent2026')}。"
+        "而且兩者問的是不同的問題。內政部是拿租金筆數去對照整個租屋市場；"
+        "報酬率則需要同一棟樓、相隔四季以內，同時有一筆買賣與一筆市場租金的租約。"
+        f"在本專案任何篩選之前，有成交紀錄的建物中只有 {any_lease_pct:.1f}% 在公開資料裡有任何一筆租約；"
+        f"而公開資料裡的整戶租約，有 {rb['social_share_pct']:.1f}% 是受補貼的社會住宅租約——"
+        f"包租代管計畫在 2026 年 4 月有 {NLMA_MASTER_LEASE:,} 戶有效契約{cite('nlma_2026')}——"
+        "它們反映的是補貼，不是市場。兩個數字可以同時成立。"))
     A(P("哪些建物存活下來", "h2"))
     A(fig(hbars([("住宅大樓", tw["match_rate"], None, None, ACCENT),
                  ("華廈", mr["match_rate"], None, None, ACCENT),
@@ -1340,6 +1361,7 @@ def build(D):
         "taiwan": "臺灣",
         "method": "方法：歸因，以及群聚下的區間",
         "law": "實價登錄涵蓋範圍所依據的法律",
+        "official": "政府對租金資料涵蓋範圍的說法",
         "data": "用來對照的資料，不是文獻",
     }
     for g in GROUP_ORDER:
@@ -1404,10 +1426,20 @@ def main():
     # line, the ones bracketing Latin numerals and names, absorb the whole slack
     # and open rivers ("以    150    組"). The English edition keeps TA_JUSTIFY.
     R.S["body"].alignment = TA_LEFT
+    # CJK line-breaking, which housing_report.py has always set and these two
+    # never did. Without it reportlab breaks only at spaces, so every number
+    # dragged the rest of its phrase onto a fresh line and left the line before
+    # it short ("只有 / 28.0% 在公開資料裡…"). _bind() still keeps a number with
+    # its unit; this lets the Chinese around it break where Chinese can.
+    for _st in R.S.values():
+        _st.wordWrap = "CJK"
+    # ... and the break rule reportlab lacks: no line may start with ，or end
+    # with 「, and a number never splits. See cjk_wrap.py.
+    cjk_wrap.install()
     doc = BaseDocTemplate(OUT, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
                           topMargin=18 * mm, bottomMargin=20 * mm,
-                          title="Quants.tw 住宅轉向 — 結案報告",
-                          author="Stanley (Quants.tw)", subject="以實價登錄計算台灣租金報酬率")
+                          title="實價收益 — 全臺灣租金報酬率的可見範圍",
+                          author="任翊豪（Stanley Jen）", subject="以實價登錄計算台灣租金報酬率")
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f")
     doc.addPageTemplates([PageTemplate(id="p", frames=[frame], onPage=on_page)])
     doc.build(build(D))

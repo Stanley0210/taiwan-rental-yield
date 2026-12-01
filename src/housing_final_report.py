@@ -32,7 +32,8 @@ from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Frame, KeepToget
                                 TableStyle)
 
 from references import (EXTERNAL_READ_ON, GPG_CITIES, GPG_NATIONAL, GPG_UPDATED,
-                        GROUP_ORDER, byline, cite, cite_t, entries, uncited)
+                        GROUP_ORDER, MOI_RECORDS, MOI_SUBSIDY_SAMPLE, NLMA_MASTER_LEASE,
+                        byline, cite, cite_t, entries, uncited)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -54,13 +55,21 @@ OUT = os.environ.get("REPORT_OUT", os.path.join(ROOT, "docs", "HOUSING_FINAL_REP
 
 # The citable edition of this write-up. The payload carries its own version;
 # these two move independently and the cover prints both.
-PAPER_VERSION = "v1.3"
-PAPER_DATE = "2026-11-13"
+PAPER_VERSION = "v1.4"
+PAPER_DATE = "2026-12-01"
 
 # Section 16 registers corrections to numbers. This registers editions of the
 # write-up, which is a different thing and was missing: v1.0 had no way to say
 # what a later version had changed. Newest first; the cover prints the top row.
 PAPER_CHANGES = [
+    ("v1.4", "2026-12-01",
+     "Section 5 reconciles the 6.25% with the ministry's public statement that the "
+     "government holds about 680,000 rent records, nearly 70% of market rents -- "
+     "the first number an expert would set against it. The two measure different "
+     "things: the ministry's figure pools rent-subsidy and master-lease records "
+     "that are not public and counts rents, not buildings with a sale, and its own "
+     "official rent statistics are built from subsidy contracts alone. No figure "
+     "of this paper's moved."),
     ("v1.3", "2026-11-13",
      "Three things found by stress-testing the paper before sending it to anyone. "
      "A pair is a sale and a lease in the same building, not the same unit, and no "
@@ -911,6 +920,23 @@ def build(D):
         "the registry — and most of these buildings are owner-occupied anyway. No amount of cleaning "
         "can recover a lease that was never filed. With every one of this project's filters removed, "
         f"the ceiling is <b>{p2(wf['ceiling_pct'])}</b>."))
+    # The no-lease step is found by key, never by position (see section 17).
+    nl = next(st for st in wf["steps"] if st["key"] == "no_lease")
+    any_lease_pct = nl["to"] / wf["universe"] * 100
+    A(P("<b>This does not contradict the ministry.</b> The director of 地政司 has said that the "
+        f"government holds about {MOI_RECORDS:,} rent records, \"nearly 70% of market rents\" "
+        f"{cite('moi_forum2024')}. That figure pools three sources — public lease filings, "
+        "rent-subsidy applications and master-lease operators' reports — of which only the first "
+        "is public; it gives no breakdown by source and does not say what the 70% is a share of. "
+        "The ministry's own official rent statistics do not use the registry at all: they are built "
+        f"from {MOI_SUBSIDY_SAMPLE:,} rent-subsidy contracts {cite('moi_rent2026')}. And the "
+        "question is different. The ministry counts rent records against the rental market; a "
+        "yield needs a sale and a market-rent lease in the same building within four quarters. "
+        f"Before any filter of this project's, {any_lease_pct:.1f}% of the buildings that sold have "
+        f"any lease in the public registry at all, and {rb['social_share_pct']:.1f}% of the "
+        "whole-unit leases that are there are subsidised social-housing lets — the master-lease "
+        f"scheme held {NLMA_MASTER_LEASE:,} active contracts in April 2026 {cite('nlma_2026')} — "
+        "which price the subsidy rather than the market. Both numbers can be true at once."))
     A(P("Which buildings survive", "h2"))
     A(fig(hbars([("住宅大樓 tower", tw["match_rate"], None, None, ACCENT),
                  ("華廈 mid-rise", mr["match_rate"], None, None, ACCENT),
@@ -1651,6 +1677,7 @@ def build(D):
         "taiwan": "Taiwan",
         "method": "Method: attribution, and intervals under clustering",
         "law": "The law the registry's coverage rests on",
+        "official": "What the government says about rent coverage",
         "data": "Compared against — data, not literature",
     }
     for g in GROUP_ORDER:
@@ -1739,8 +1766,8 @@ def main():
     S = styles()
     doc = BaseDocTemplate(OUT, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
                           topMargin=18 * mm, bottomMargin=20 * mm,
-                          title="Quants.tw Housing Pivot — Final Report",
-                          author="Stanley (Quants.tw)", subject="Taiwan rental yield from 實價登錄")
+                          title="實價收益 — the visible range of Taiwan's rental yield",
+                          author="Stanley Jen", subject="Taiwan rental yield from 實價登錄")
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f")
     doc.addPageTemplates([PageTemplate(id="p", frames=[frame], onPage=on_page)])
     doc.build(build(D))

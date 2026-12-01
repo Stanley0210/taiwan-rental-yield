@@ -124,7 +124,7 @@ def test_both_editions_print_the_derived_rate_and_no_longer_call_it_transcribed(
     assert f"{m['rate']:.3f}%" in en and f"{m['rate']:.3f}%" in zh
     assert m["period_en"] in en
     assert "transcribed, not derived" not in en
-    assert "手抄，非推導" not in zh
+    assert "手抄，非推導" not in re.sub(r"\s+", "", zh)
 
 
 # ── and if something ever has to be typed again ─────────────────────────────
@@ -137,3 +137,48 @@ def test_any_typed_figure_carries_its_source():
             assert b.get(field), f"{where}: typed figure missing {field}"
         assert b["url"].startswith("https://"), where
         assert b.get("period_en") or b.get("period_zh"), f"{where}: typed figure missing its period"
+
+
+
+# ── the ministry's "nearly 70%" ─────────────────────────────────────────────
+
+def test_the_ministrys_seventy_percent_is_reconciled_in_both_editions():
+    """The first number an expert sets against the 6.25% is the ministry's public
+    "nearly 70% of market rents". Both editions must name it, give its sources'
+    scale, and state the like-for-like figure from this paper's own data."""
+    import references as R
+    p = _payload()
+    nl = next(s for s in p["coverage_waterfall"]["steps"] if s["key"] == "no_lease")
+    any_pct = f"{nl['to'] / p['coverage_waterfall']['universe'] * 100:.1f}%"
+    en, zh = _text(EN), re.sub(r"\s+", "", _text(ZH))
+    assert "nearly 70% of market rents" in en
+    assert f"{R.MOI_RECORDS:,}" in en and f"{R.MOI_SUBSIDY_SAMPLE:,}" in en
+    assert f"{R.NLMA_MASTER_LEASE:,}" in en and any_pct in en
+    assert "近七成的租金行情" in zh
+    assert f"{R.MOI_SUBSIDY_SAMPLE / 10000:.1f}萬件" in zh
+    assert f"{R.NLMA_MASTER_LEASE:,}" in zh and any_pct in zh
+
+
+def test_the_briefs_answer_the_seventy_percent_too():
+    """The briefs are what the emails attach, so they carry the one-line answer."""
+    for name, phrase in (("HOUSING_BRIEF.pdf", "nearly 70% of market rents"),
+                         ("HOUSING_BRIEF_ZH.pdf", "近七成的租金行情")):
+        path = os.path.join(ROOT, "docs", name)
+        if not os.path.exists(path):
+            pytest.skip(f"{name} not built")
+        assert phrase in re.sub(r"\s+", "", _text(path)) or phrase in _text(path), name
+
+
+def test_the_hand_maintained_copies_carry_the_derived_figures():
+    """README and .zenodo.json are typed by hand, so the two like-for-like
+    figures they quote against the ministry are checked against the payload."""
+    p = _payload()
+    w = p["coverage_waterfall"]
+    nl = next(s for s in w["steps"] if s["key"] == "no_lease")
+    any_pct = f"{nl['to'] / w['universe'] * 100:.1f}%"
+    social = f"{p['rent_bias']['social_share_pct']:.1f}%"
+    for name in ("README.md", ".zenodo.json"):
+        with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+            text = f.read()
+        assert any_pct in text, f"{name}: any-lease share {any_pct} missing or stale"
+        assert social in text, f"{name}: social-housing share {social} missing or stale"

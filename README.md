@@ -4,7 +4,7 @@
 [![CI](https://github.com/Stanley0210/taiwan-rental-yield/actions/workflows/ci.yml/badge.svg)](https://github.com/Stanley0210/taiwan-rental-yield/actions/workflows/ci.yml)
 
 **Live page:** https://stanley0210.github.io/taiwan-rental-yield/
-**Paper (PDF, v1.3):** [English](docs/HOUSING_FINAL_REPORT.pdf) ·
+**Paper (PDF, v1.4):** [English](docs/HOUSING_FINAL_REPORT.pdf) ·
 [中文版](docs/HOUSING_FINAL_REPORT_ZH.pdf) ·
 **Two-page brief:** [English](docs/HOUSING_BRIEF.pdf) ·
 [中文版](docs/HOUSING_BRIEF_ZH.pdf) ·
@@ -54,6 +54,15 @@ well: at 6.25% coverage the data runs out before the conditioning does.
 support band once more than half the population is observed. This registry can
 never show more than ~24%. The width is a property of the registry, not of the
 cleaning.
+
+**It does not contradict the ministry's "nearly 70%".** 地政司 has said the
+government holds about 680,000 rent records, "nearly 70% of market rents". That
+pools lease filings with rent-subsidy and master-lease records that are not
+public, gives no denominator, and counts rents, not buildings with a sale; the
+ministry's own rent statistics are built from 833,000 subsidy contracts, not
+from the registry. Like for like: 28.0% of buildings that sold have *any* lease
+in the public registry, and 82.1% of the whole-unit leases there are
+social-housing master-lease lets. §5 of the paper sets the two side by side.
 
 ## How it compares
 
@@ -131,7 +140,7 @@ python src/housing_final_report.py       # rebuilds the paper      -> docs/
 python src/housing_final_report_zh.py    # rebuilds the 中文版     -> docs/
 python src/housing_brief.py              # the two-page brief      -> docs/
 python src/housing_brief_zh.py           # the 中文版 brief        -> docs/
-pytest tests/ -q                         # 328 tests
+pytest tests/ -q                         # 342 tests
 ```
 
 All four documents read the same `housing_data.json`, so they cannot disagree
@@ -185,6 +194,7 @@ they move independently:
 | 1.2 | v1.1 | references, the comparison above, a rewritten §18, payload v2.9 |
 | 1.3 | v1.2 | the resemblance assumption tested and found to half fail; payload v2.10 |
 | 1.4 | v1.3 | the unit-size objection measured, the city gaps restated as ranges, the lease-filing rule cited to statute, the mortgage rate read from a pinned file; payload v2.13 |
+| 1.5 | v1.4 | the ministry's "nearly 70% of market rents" reconciled with the 6.25%, three official sources cited; Chinese editions break lines by Chinese rules; no figure moved; payload v2.13 |
 
 ## Source and licence
 

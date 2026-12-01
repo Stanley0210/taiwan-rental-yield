@@ -22,6 +22,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import (BaseDocTemplate, Frame, KeepTogether, PageTemplate,
                                 Spacer)
 
+import cjk_wrap
 import housing_final_report as R
 import housing_brief as B
 from housing_final_report import FRAME_W, n0, p2, pp, tbl, tiles, PAPER_VERSION
@@ -70,7 +71,8 @@ def build(D):
         f"<b>{n0(h['buildings'])} 棟</b>——也就是 <b>{p2(h['coverage_pct'])}</b>。"
         f"把本專案的每一道品質篩選全部拿掉，實價登錄的結構上限是 "
         f"<b>{p2(h['coverage_ceiling_pct'])}</b>，因為全部流失裡有 {wf['law_share']}% 是登錄制度本身："
-        "一份從未被申報的租約，再怎麼清理也救不回來。"))
+        "一份從未被申報的租約，再怎麼清理也救不回來。地政司所說「已掌握近七成的租金行情」與此並不矛盾："
+        "那合併了不公開的租金補貼與包租代管資料，而且計算的是租金筆數，不是有成交的建物。"))
     A(P(f"<b>而且「可配對」這件事本身就是有選擇性的。</b>住宅大樓每 "
         f"{round(100/cov['住宅大樓']['match_rate'])} 棟算得出一棟，公寓每 "
         f"{round(100/cov['公寓']['match_rate'])} 棟才算得出一棟。公寓佔成交建物的 "
@@ -165,13 +167,21 @@ def main():
     R._ensure_static_fonts()
     R.S = R.styles()
     R.S["body"].alignment = TA_LEFT      # the ZH edition's rule: no justified CJK rivers
+    # CJK line-breaking, which housing_report.py has always set and these two
+    # never did. Without it reportlab breaks only at spaces, so every number
+    # dragged the rest of its phrase onto a fresh line and left the line before
+    # it short ("只有 / 28.0% 在公開資料裡…"). _bind() still keeps a number with
+    # its unit; this lets the Chinese around it break where Chinese can.
+    for _st in R.S.values():
+        _st.wordWrap = "CJK"
+    cjk_wrap.install()          # no line starts with ，; see cjk_wrap.py
     R.S["title"].fontSize, R.S["title"].leading = 18, 25
     with open(R.DATA, encoding="utf-8") as f:
         D = json.load(f)
     doc = BaseDocTemplate(OUT, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
                           topMargin=18 * mm, bottomMargin=20 * mm,
                           title="實價收益 — 全臺灣租金報酬率的可見範圍（兩頁摘要）",
-                          author="Stanley (Quants.tw)", subject="以實價登錄計算台灣租金報酬率 — 兩頁摘要")
+                          author="任翊豪（Stanley Jen）", subject="以實價登錄計算台灣租金報酬率 — 兩頁摘要")
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f")
     doc.addPageTemplates([PageTemplate(id="p", frames=[frame], onPage=B.footer)])
     doc.build(build(D))
